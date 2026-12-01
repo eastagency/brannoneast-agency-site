@@ -1,0 +1,626 @@
+<title>Headwater Surety Brand Board</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Instrument+Sans:wght@400..700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+/* Layout: dark river-night board, one centered column of brand sections; the bond map scene is the one bold moment. */
+:root {
+  --bg: #0A1626;        /* River Deep */
+  --surface: #0F2136;   /* Channel */
+  --surface-2: #15304C;
+  --line: #21405F;
+  --fg: #E6EFF2;        /* Foam */
+  --muted: #92A8B8;
+  --current: #5FE0C3;   /* Current */
+  --copper: #D9803F;    /* Copper */
+  --copper-hi: #EE9A5C;
+  --on-copper: #1A0E06;
+  --clay: #B04E2C;      /* Georgia Clay */
+  --ring: rgba(95,224,195,.35);
+  --display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --body: "Instrument Sans", "Segoe UI", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+
+  /* Bond map scene: always a night scene, in both themes */
+  --s-sky1: #0B1A2E; --s-sky2: #07101D; --s-star: #CFE3EC;
+  --grass-t: #173A3F; --grass-l: #0F2A31; --grass-r: #0A1F26;
+  --dirt-t: #8A4129; --dirt-l: #6C301E; --dirt-r: #552516;
+  --conc-t: #7C8A94; --conc-l: #5E6A73; --conc-r: #48525A;
+  --cop-t: #EE9A5C; --cop-l: #C9702F; --cop-r: #9E5322;
+  --stone-t: #D5DDE0; --stone-l: #A7B3B9; --stone-r: #7F8C93;
+  --brick-t: #9A5641; --brick-l: #7A4131; --brick-r: #5D3125;
+  --hall-t: #E0D6C6; --hall-l: #B9AD98; --hall-r: #918874;
+  --asph-t: #1E2C39; --asph-l: #17222D; --asph-r: #111A22;
+  --foam-t: #E6EFF2; --foam-l: #B8C6CD; --foam-r: #8FA0A9;
+  --mint-t: #5FE0C3; --mint-l: #3DB89D; --mint-r: #2B8D78;
+  --clay-t: #C8613C; --clay-l: #A24A2A; --clay-r: #7E381F;
+  --water: #1E6B86; --water-hi: #3FA3C2; --glow: #F4C66E; --tree: #1F5A4E; --tree-2: #2A7464;
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    --bg: #F1F4F3; --surface: #FFFFFF; --surface-2: #E6ECEC; --line: #CFDADC;
+    --fg: #0A1626; --muted: #4B6070; --current: #0A846D; --copper: #A8551F; --copper-hi: #8F4718;
+    --on-copper: #FFF8F2; --clay: #9C3F20; --ring: rgba(10,132,109,.3);
+    color-scheme: light;
+  }
+}
+:root[data-theme="light"] {
+  --bg: #F1F4F3; --surface: #FFFFFF; --surface-2: #E6ECEC; --line: #CFDADC;
+  --fg: #0A1626; --muted: #4B6070; --current: #0A846D; --copper: #A8551F; --copper-hi: #8F4718;
+  --on-copper: #FFF8F2; --clay: #9C3F20; --ring: rgba(10,132,109,.3);
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--fg);
+  font: 16px/1.6 var(--body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0 64px;
+}
+main { max-width: 1120px; margin: 0 auto; display: grid; gap: 88px; }
+h1, h2, h3 { font-family: var(--display); text-wrap: balance; margin: 0; letter-spacing: -0.02em; }
+h2 { font-size: clamp(28px, 4vw, 40px); line-height: 1.1; font-weight: 750; }
+h3 { font-size: 20px; font-weight: 700; line-height: 1.25; }
+p { margin: 0; }
+.eyebrow { font: 500 12px/1 var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--current); }
+.lede { color: var(--muted); max-width: 62ch; }
+.sec-head { display: grid; gap: 12px; margin-bottom: 32px; }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--current); outline-offset: 3px; border-radius: 4px; }
+
+/* Top bar */
+.top { max-width: 1120px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-block: 22px; border-bottom: 1px solid var(--line); margin-bottom: 64px; }
+.lockup { display: flex; align-items: center; gap: 12px; }
+.lockup svg { width: 38px; height: 38px; flex: none; }
+.wm { display: grid; line-height: 1; gap: 4px; }
+.wm b { font: 750 22px/1 var(--display); letter-spacing: -0.02em; }
+.wm span { font: 500 10px/1 var(--mono); letter-spacing: .38em; color: var(--muted); }
+.theme-btn { display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 8px 14px; font: 500 12px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; }
+
+/* Hero */
+.hero { display: grid; grid-template-columns: 1.15fr .85fr; gap: 48px; align-items: center; }
+.hero h1 { font-size: clamp(48px, 8vw, 96px); line-height: .95; font-weight: 800; letter-spacing: -0.035em; margin-block: 18px 22px; }
+.hero h1 em { font-style: normal; color: var(--copper); }
+.hero p { font-size: 18px; color: var(--muted); max-width: 52ch; }
+.hero p strong { color: var(--fg); font-weight: 600; }
+.hero-mark { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; aspect-ratio: 1 / 1; max-width: 100%; display: grid; place-items: center; position: relative; overflow: hidden; }
+.hero-mark svg.big { width: 52%; height: auto; position: relative; }
+.hero-mark .contours { position: absolute; inset: 0; width: 100%; height: 100%; }
+.contours path { fill: none; stroke: var(--line); stroke-width: 1; }
+.hero-mark .cap { position: absolute; left: 20px; bottom: 18px; font: 500 11px/1.4 var(--mono); letter-spacing: .12em; color: var(--muted); text-transform: uppercase; }
+
+/* Logo marks (shared classes) */
+.mk-shield { fill: none; stroke: var(--copper); stroke-width: 3.6; stroke-linejoin: round; }
+.mk-stream { fill: none; stroke: var(--current); stroke-width: 3.2; stroke-linecap: round; }
+.mk-main { fill: none; stroke: var(--current); stroke-width: 4.6; stroke-linecap: round; }
+.mk-copper { fill: var(--copper); }
+.mk-ring { fill: none; stroke: var(--copper); stroke-width: 2.4; }
+.mk-ring2 { fill: none; stroke: var(--line); stroke-width: 1.2; }
+.mk-text { fill: var(--fg); font: 600 8.6px var(--mono); letter-spacing: 2.2px; }
+
+/* Logo concepts */
+.logos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.logo-card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 24px; display: grid; gap: 16px; align-content: start; }
+.logo-card.pick { border-color: var(--copper); }
+.logo-stage { background: var(--bg); border-radius: 10px; aspect-ratio: 4 / 3; max-width: 100%; display: grid; place-items: center; }
+.logo-stage svg { width: 42%; height: auto; }
+.logo-meta { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.tag { font: 600 10.5px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; border: 1px solid currentColor; padding: 5px 8px; border-radius: 4px; color: var(--muted); white-space: nowrap; }
+.tag.cop { color: var(--copper); }
+.tag.mint { color: var(--current); }
+.logo-card p { color: var(--muted); font-size: 15px; }
+
+/* Palette */
+.swatches { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 14px; }
+.sw { display: grid; gap: 10px; }
+.chip { aspect-ratio: 3 / 4; max-width: 100%; border-radius: 12px; border: 1px solid var(--line); }
+.sw b { font: 700 15px/1.2 var(--display); }
+.sw span { font: 400 12px/1.5 var(--mono); color: var(--muted); }
+.ratio { display: flex; height: 14px; border-radius: 999px; overflow: hidden; margin-top: 28px; border: 1px solid var(--line); }
+.ratio i { display: block; }
+.ratio-key { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-top: 10px; font: 400 12px/1.4 var(--mono); color: var(--muted); }
+
+/* Type */
+.type-grid { display: grid; gap: 14px; }
+.type-row { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 24px; padding: 26px 0; border-top: 1px solid var(--line); align-items: baseline; }
+.type-row .who { display: grid; gap: 4px; }
+.type-row .who b { font: 700 16px/1.2 var(--display); }
+.type-row .who span { font: 400 12px/1.4 var(--mono); color: var(--muted); }
+.t-display { font: 800 clamp(34px, 5vw, 58px)/1.02 var(--display); letter-spacing: -0.03em; }
+.t-body { font: 400 18px/1.6 var(--body); max-width: 62ch; }
+.t-mono { font: 500 14px/1.8 var(--mono); letter-spacing: .14em; color: var(--current); }
+
+/* Bond page mock */
+.mock { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: clamp(20px, 4vw, 44px); display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: 40px; align-items: start; }
+.crumb { font: 400 12px/1 var(--mono); color: var(--muted); letter-spacing: .04em; }
+.crumb b { color: var(--fg); font-weight: 500; }
+.mock h1 { font-size: clamp(34px, 4.6vw, 54px); line-height: 1; font-weight: 800; letter-spacing: -0.03em; margin-block: 18px; }
+.mock h1 em { font-style: normal; color: var(--current); display: block; }
+.mock .sub { color: var(--muted); font-size: 17px; max-width: 46ch; }
+.checks { list-style: none; padding: 0; margin: 22px 0 0; display: grid; gap: 10px; }
+.checks li { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 10px; font-size: 15px; }
+.checks li::before { content: ""; width: 16px; height: 16px; margin-top: 4px; border: 1.5px solid var(--current); border-radius: 4px; background: linear-gradient(var(--current), var(--current)) center / 6px 6px no-repeat; }
+.stamp { margin-top: 22px; font: 500 11px/1 var(--mono); letter-spacing: .14em; color: var(--muted); text-transform: uppercase; }
+.stamp b { color: var(--current); font-weight: 500; }
+
+.quote { background: var(--bg); border: 1px solid var(--line); border-radius: 16px; padding: 24px; display: grid; gap: 14px; position: relative; }
+.q-tag { position: absolute; top: -11px; right: 18px; background: var(--bg); border: 1px solid var(--current); color: var(--current); font: 600 10.5px/1 var(--mono); letter-spacing: .14em; padding: 6px 9px; }
+.quote p { color: var(--muted); font-size: 14px; }
+.quote label { font-weight: 600; font-size: 14px; }
+.quote input { width: 100%; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 13px 14px; font: 600 20px/1 var(--body); color: var(--fg); font-variant-numeric: tabular-nums; }
+.quote input:focus { outline: none; border-color: var(--current); box-shadow: 0 0 0 3px var(--ring); }
+.amts { display: flex; flex-wrap: wrap; gap: 8px; }
+.amts button { background: transparent; border: 1px solid var(--line); border-radius: 8px; padding: 7px 11px; font: 600 13px/1 var(--body); }
+.amts button[aria-pressed="true"] { border-color: var(--current); color: var(--current); background: var(--ring); }
+.prem { border: 1px solid var(--line); border-radius: 12px; padding: 16px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.prem .l { display: grid; gap: 2px; }
+.prem .l span { font-weight: 600; font-size: 14px; }
+.prem small { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+.prem .r { display: grid; justify-items: end; gap: 2px; }
+.prem strong { font: 800 34px/1 var(--display); color: var(--current); font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+.btn-copper { background: var(--copper); color: var(--on-copper); border: 0; border-radius: 10px; padding: 15px 18px; font: 700 16px/1 var(--body); transition: background .15s; }
+.btn-copper:hover { background: var(--copper-hi); }
+.assure { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 16px; font-size: 12px; color: var(--muted); }
+.assure li::before { content: "✓ "; color: var(--current); }
+.note { font: 400 12px/1.5 var(--mono); color: var(--muted); margin-top: 14px; }
+
+/* Bond tiles */
+.tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 28px; }
+.tile { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 20px; display: grid; gap: 12px; align-content: start; transition: border-color .15s, transform .15s; }
+.tile:hover { border-color: var(--copper); transform: translateY(-2px); }
+.tile .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.tile .price { font: 700 13px/1 var(--body); color: var(--current); }
+.tile p { color: var(--muted); font-size: 14.5px; }
+.tile .go { font-weight: 700; font-size: 14px; color: var(--copper); }
+
+/* Bond map scene */
+.scene-wrap { position: relative; border-radius: 20px; overflow: hidden; border: 1px solid var(--line); background: linear-gradient(180deg, var(--s-sky1), var(--s-sky2)); }
+#scene { display: block; width: 100%; height: auto; }
+#scene .base, #scene .zone { transition: opacity .35s ease; }
+.scene-wrap.peek #scene .zone:not(.on), .scene-wrap.peek #scene .base,
+.scene-wrap.zoom #scene .zone:not(.on), .scene-wrap.zoom #scene .base { opacity: .22; }
+.hot { cursor: pointer; transition: opacity .3s; }
+.hot .dot { fill: var(--mint-t); stroke: var(--s-sky2); stroke-width: 2; }
+.hot .pulse { fill: none; stroke: var(--mint-t); stroke-width: 1.5; transform-box: fill-box; transform-origin: center; animation: pulse 2.2s ease-out infinite; }
+.hot .pill { fill: rgba(7,16,29,.82); stroke: rgba(95,224,195,.35); }
+.hot text { fill: #F2F7F8; font: 600 11.5px var(--body); }
+.hot:hover .dot, .hot:focus .dot { fill: #FFFFFF; }
+.hot:focus { outline: none; }
+.hot:focus-visible .pill { stroke: #FFFFFF; stroke-width: 1.5; }
+.scene-wrap.zoom .hot { opacity: 0; pointer-events: none; }
+@keyframes pulse { 0% { transform: scale(1); opacity: .9; } 100% { transform: scale(2.6); opacity: 0; } }
+.src-label { fill: var(--muted); font: 500 8px var(--mono); letter-spacing: 1.6px; }
+
+.card { position: absolute; top: 20px; left: 20px; width: min(340px, calc(100% - 40px)); background: rgba(10,22,38,.94); color: #E6EFF2; border: 1px solid #21405F; border-radius: 16px; padding: 22px; display: grid; gap: 14px; box-shadow: 0 24px 60px rgba(0,0,0,.45); }
+.card .ct { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.card .place { font: 500 11px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: #5FE0C3; }
+.card h3 { color: #FFFFFF; }
+.card p { color: #A9BCC9; font-size: 14.5px; }
+.card ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
+.card li { font-size: 14px; display: flex; justify-content: space-between; gap: 10px; border-bottom: 1px solid #1B3550; padding-bottom: 6px; }
+.card li span { color: #92A8B8; }
+.card .x { background: none; border: 1px solid #21405F; border-radius: 8px; width: 30px; height: 30px; color: #E6EFF2; line-height: 1; }
+.card .btn-copper { background: #D9803F; color: #1A0E06; }
+.card .btn-copper:hover { background: #EE9A5C; }
+.card .next { background: none; border: 0; padding: 0; color: #92A8B8; font-size: 13px; text-align: left; }
+.card .next:hover { color: #FFFFFF; }
+.scene-hint { position: absolute; right: 18px; bottom: 14px; font: 500 11px/1 var(--mono); letter-spacing: .14em; color: #92A8B8; text-transform: uppercase; }
+
+/* Voice + map */
+.two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 26px; display: grid; gap: 16px; align-content: start; }
+.heads { display: grid; gap: 14px; }
+.heads div { display: grid; gap: 4px; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
+.heads div:last-child { border-bottom: 0; padding-bottom: 0; }
+.heads b { font: 750 20px/1.2 var(--display); letter-spacing: -0.015em; }
+.heads span { font: 400 12px/1.4 var(--mono); color: var(--muted); }
+.rules { margin: 0; padding-left: 20px; display: grid; gap: 8px; color: var(--muted); font-size: 15px; }
+.rules b { color: var(--fg); font-weight: 600; }
+.tree { overflow-x: auto; margin: 0; font: 400 13px/1.85 var(--mono); color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 18px; }
+.tree i { font-style: normal; color: var(--muted); }
+.tree b { color: var(--current); font-weight: 500; }
+footer { max-width: 1120px; margin: 88px auto 0; padding-top: 22px; border-top: 1px solid var(--line); display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; font: 400 12px/1.5 var(--mono); color: var(--muted); }
+
+@media (max-width: 900px) {
+  .hero, .mock, .two { grid-template-columns: minmax(0, 1fr); }
+  .hero-mark { max-width: 420px; }
+  .logos, .tiles { grid-template-columns: minmax(0, 1fr); }
+  .swatches { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .type-row { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+}
+@media (max-width: 760px) {
+  .card { position: static; width: auto; margin: 0; border-radius: 0; border-width: 1px 0 0; box-shadow: none; }
+  .scene-hint { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hot .pulse { animation: none; opacity: 0; }
+  * { transition: none !important; }
+}
+</style>
+
+<header class="top">
+  <div class="lockup">
+    <svg viewBox="0 0 64 64" aria-hidden="true"><path class="mk-shield" d="M32 4 L55 11 V30 C55 45 45 55 32 60 C19 55 9 45 9 30 V11 Z"/><path class="mk-stream" d="M21 16 C21 28 32 29 32 40"/><path class="mk-stream" d="M32 14 V40"/><path class="mk-stream" d="M43 16 C43 28 32 29 32 40"/><path class="mk-main" d="M32 40 V51"/></svg>
+    <div class="wm"><b>Headwater</b><span>SURETY</span></div>
+  </div>
+  <button class="theme-btn" id="themeBtn" type="button" aria-label="Switch between night and day theme"><span id="themeIcon">☾</span><span id="themeLabel">Night</span></button>
+</header>
+
+<main>
+  <section class="hero">
+    <div>
+      <div class="eyebrow">Brand board · Concept 1 · Nov 2026</div>
+      <h1>Bonded at <em>the source.</em></h1>
+      <p>A headwater is where a river starts. A surety bond is what has to be in place before a job, a license or an estate can start. <strong>Headwater Surety is the first stop</strong>: find your bond, see the price, get bonded, and get to work.</p>
+    </div>
+    <div class="hero-mark">
+      <svg class="contours" viewBox="0 0 400 400" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M-10 60 C80 40 140 90 220 70 S360 30 410 55"/>
+        <path d="M-10 110 C70 95 150 140 230 118 S350 85 410 105"/>
+        <path d="M-10 300 C90 280 150 330 240 305 S360 270 410 292"/>
+        <path d="M-10 350 C80 335 160 380 250 352 S350 325 410 340"/>
+      </svg>
+      <svg class="big" viewBox="0 0 64 64" role="img" aria-label="Headwater Surety confluence shield mark"><path class="mk-shield" d="M32 4 L55 11 V30 C55 45 45 55 32 60 C19 55 9 45 9 30 V11 Z"/><path class="mk-stream" d="M21 16 C21 28 32 29 32 40"/><path class="mk-stream" d="M32 14 V40"/><path class="mk-stream" d="M43 16 C43 28 32 29 32 40"/><path class="mk-main" d="M32 40 V51"/></svg>
+      <div class="cap">Primary mark · The Confluence</div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <div class="eyebrow">01 · Logo directions</div>
+      <h2>Three marks to react to.</h2>
+      <p class="lede">All three combine water and protection. The first is my pick because it still reads clearly as a small browser tab icon and on a business card.</p>
+    </div>
+    <div class="logos">
+      <article class="logo-card pick">
+        <div class="logo-stage"><svg viewBox="0 0 64 64" role="img" aria-label="Confluence mark"><path class="mk-shield" d="M32 4 L55 11 V30 C55 45 45 55 32 60 C19 55 9 45 9 30 V11 Z"/><path class="mk-stream" d="M21 16 C21 28 32 29 32 40"/><path class="mk-stream" d="M32 14 V40"/><path class="mk-stream" d="M43 16 C43 28 32 29 32 40"/><path class="mk-main" d="M32 40 V51"/></svg></div>
+        <div class="logo-meta"><h3>A · The Confluence</h3><span class="tag cop">My pick</span></div>
+        <p>Three streams join into one river inside a shield. The three streams stand for the contractor, the project owner and the surety coming together on one bond.</p>
+      </article>
+      <article class="logo-card">
+        <div class="logo-stage"><svg viewBox="0 0 120 120" role="img" aria-label="Source seal mark">
+          <defs><path id="sealPath" d="M60 60 m-45 0 a45 45 0 1 1 90 0 a45 45 0 1 1 -90 0"/></defs>
+          <circle class="mk-ring" cx="60" cy="60" r="56"/><circle class="mk-ring2" cx="60" cy="60" r="36"/>
+          <text class="mk-text"><textPath href="#sealPath">HEADWATER SURETY · BONDED AT THE SOURCE ·</textPath></text>
+          <path class="mk-stream" d="M40 52 q5 -5 10 0 t10 0 t10 0 t10 0"/>
+          <path class="mk-stream" d="M40 61 q5 -5 10 0 t10 0 t10 0 t10 0"/>
+          <path class="mk-stream" d="M40 70 q5 -5 10 0 t10 0 t10 0 t10 0"/>
+        </svg></div>
+        <div class="logo-meta"><h3>B · The Source Seal</h3><span class="tag">Badge</span></div>
+        <p>Looks like an official seal, the kind stamped on a bond form. Good for social posts, stickers and "Bonded by Headwater" badges. Too detailed to work as a small icon.</p>
+      </article>
+      <article class="logo-card">
+        <div class="logo-stage"><svg viewBox="0 0 64 64" role="img" aria-label="River H mark">
+          <rect class="mk-copper" x="13" y="10" width="9" height="44" rx="2.5"/><rect class="mk-copper" x="42" y="10" width="9" height="44" rx="2.5"/>
+          <path class="mk-main" style="stroke-width:6" d="M17 35 C25 26 38 43 47 31"/>
+        </svg></div>
+        <div class="logo-meta"><h3>C · The River H</h3><span class="tag">Monogram</span></div>
+        <p>A bold H with a river for its crossbar. The simplest of the three, strong as an app icon or profile photo, but it says less about bonds.</p>
+      </article>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <div class="eyebrow">02 · Color</div>
+      <h2>River night, with copper.</h2>
+      <p class="lede">Deep river blues carry the page. Current is for prices and checkmarks. Copper is only for the buttons that move someone toward a bond. Clay is a nod to Georgia red dirt, used sparingly. Each color has a darker version for the daytime theme; use the toggle at the top to see it.</p>
+    </div>
+    <div class="swatches">
+      <div class="sw"><div class="chip" style="background:var(--bg)"></div><b>River Deep</b><span>#0A1626 night<br>#F1F4F3 day<br>Background</span></div>
+      <div class="sw"><div class="chip" style="background:var(--surface)"></div><b>Channel</b><span>#0F2136 night<br>#FFFFFF day<br>Cards, panels</span></div>
+      <div class="sw"><div class="chip" style="background:var(--current)"></div><b>Current</b><span>#5FE0C3 night<br>#0A846D day<br>Prices, checks</span></div>
+      <div class="sw"><div class="chip" style="background:var(--copper)"></div><b>Copper</b><span>#D9803F night<br>#A8551F day<br>Buttons only</span></div>
+      <div class="sw"><div class="chip" style="background:var(--clay)"></div><b>Georgia Clay</b><span>#B04E2C night<br>#9C3F20 day<br>Rare accent</span></div>
+      <div class="sw"><div class="chip" style="background:var(--fg)"></div><b>Foam</b><span>#E6EFF2 night<br>#0A1626 day<br>Text</span></div>
+    </div>
+    <div class="ratio" aria-hidden="true"><i style="width:62%;background:var(--bg)"></i><i style="width:22%;background:var(--surface-2)"></i><i style="width:9%;background:var(--current)"></i><i style="width:6%;background:var(--copper)"></i><i style="width:1%;background:var(--clay)"></i></div>
+    <div class="ratio-key"><span>62% River Deep</span><span>22% Channel</span><span>9% Current</span><span>6% Copper</span><span>1% Clay</span></div>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <div class="eyebrow">03 · Type</div>
+      <h2>Confident headlines, plain answers.</h2>
+      <p class="lede">I chose a different headline font from LightRFP's Geist so Headwater doesn't look like a copy. All three fonts are free on Google Fonts and load fast.</p>
+    </div>
+    <div class="type-grid">
+      <div class="type-row"><div class="who"><b>Bricolage Grotesque</b><span>Headlines · 700 to 800</span></div><div class="t-display">Georgia performance &amp; payment bonds.</div></div>
+      <div class="type-row"><div class="who"><b>Instrument Sans</b><span>Body text · 400 to 600</span></div><p class="t-body">A performance bond guarantees the project owner that the job gets finished the way the contract says. Most Georgia public jobs require one before the contract is signed, and the price is a small percent of the contract amount.</p></div>
+      <div class="type-row"><div class="who"><b>IBM Plex Mono</b><span>Labels, rates, page addresses</span></div><div class="t-mono">FLAT 3% · 60-SEC QUOTE · GA REQUIREMENTS CHECKED NOV 2026</div></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <div class="eyebrow">04 · Bond page + instant quote</div>
+      <h2>The page Google Ads will send people to.</h2>
+      <p class="lede">Every bond page opens like this: the state and bond in the headline, the price up front, and a quote that works without filling out a form. Try the quote below.</p>
+    </div>
+    <div class="mock">
+      <div>
+        <div class="crumb">Bonds / Georgia / <b>Performance &amp; payment bond</b></div>
+        <h1>Georgia performance &amp; payment bonds. <em>3% flat. No surprises.</em></h1>
+        <p class="sub">One rate for every contractor. Price your bid today, apply online in about five minutes, and get your bond from an A-rated carrier.</p>
+        <ul class="checks">
+          <li>Required on most Georgia public works contracts</li>
+          <li>Soft credit check only, so quoting never hurts your score</li>
+          <li>Written through carriers like Travelers, CNA Surety and Liberty Mutual</li>
+        </ul>
+        <div class="stamp">GA requirements checked · <b>Nov 2026</b></div>
+      </div>
+      <div class="quote">
+        <div class="q-tag">FLAT 3% · 60-SEC QUOTE</div>
+        <h3>Instant quote</h3>
+        <p>One question. The rate is flat, so you can check the math yourself.</p>
+        <label for="amt">Contract amount</label>
+        <input id="amt" type="text" inputmode="numeric" autocomplete="off" value="$500,000">
+        <div class="amts" id="amts">
+          <button type="button" data-v="250000" aria-pressed="false">$250K</button>
+          <button type="button" data-v="500000" aria-pressed="true">$500K</button>
+          <button type="button" data-v="1000000" aria-pressed="false">$1M</button>
+          <button type="button" data-v="2500000" aria-pressed="false">$2.5M</button>
+          <button type="button" data-v="5000000" aria-pressed="false">$5M</button>
+        </div>
+        <div class="prem">
+          <div class="l"><span>Your premium</span><small>3% of contract · one-time</small></div>
+          <div class="r"><strong id="prem">$15,000</strong><small id="eq">= 3% × $500,000</small></div>
+        </div>
+        <button class="btn-copper" type="button">Lock it in and start the application →</button>
+        <ul class="assure"><li>Free until issued</li><li>Soft credit pull</li><li>A-rated carriers</li></ul>
+      </div>
+    </div>
+    <p class="note">The promises in small print ("free until issued," carrier names, timing) are placeholders until the Propeller setup is confirmed. The 3% rate is one setting we can change later.</p>
+
+    <div class="tiles">
+      <article class="tile"><div class="row"><span class="tag mint">Construction</span><span class="price">3% flat</span></div><h3>Performance &amp; Payment Bond</h3><p>Required on most Georgia public works jobs. One rate for every contractor.</p><span class="go">View bond and apply →</span></article>
+      <article class="tile"><div class="row"><span class="tag mint">Construction</span><span class="price">Fast quote</span></div><h3>Bid Bond</h3><p>Goes in with your bid package so the owner knows you can get bonded if you win.</p><span class="go">View bond and apply →</span></article>
+      <article class="tile"><div class="row"><span class="tag mint">City · Cartersville</span><span class="price">From $100</span></div><h3>Cartersville Utility Deposit Bond</h3><p>Use a bond instead of a cash deposit to start gas, water or electric service.</p><span class="go">View bond and apply →</span></article>
+      <article class="tile"><div class="row"><span class="tag mint">Auto</span><span class="price">Quote</span></div><h3>Used Motor Vehicle Dealer Bond</h3><p>Required to get or renew a Georgia used car dealer license.</p><span class="go">View bond and apply →</span></article>
+      <article class="tile"><div class="row"><span class="tag mint">Court</span><span class="price">Quote</span></div><h3>Administrator of Estate Bond</h3><p>The bond a Georgia probate court sets before you can manage a loved one's estate.</p><span class="go">View bond and apply →</span></article>
+      <article class="tile"><div class="row"><span class="tag mint">Licensing</span><span class="price">From $100</span></div><h3>Public Adjuster Bond</h3><p>Filed with the Georgia Insurance Commissioner before you can adjust claims.</p><span class="go">View bond and apply →</span></article>
+    </div>
+    <p class="note">Tile prices are samples for layout only.</p>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <div class="eyebrow">05 · The bond map</div>
+      <h2>A Georgia town, starting at the river's source.</h2>
+      <p class="lede">This is Headwater's version of the green-dot scene. Hover over a dot to highlight that part of town. Click it to zoom in and see the bonds that live there. This first draft uses simple shapes; the final version will be custom illustrated.</p>
+    </div>
+    <div class="scene-wrap" id="sceneWrap">
+      <svg id="scene" viewBox="0 0 700 490" role="group" aria-label="Interactive map of a Georgia town. Each dot opens a type of surety bond."></svg>
+      <div class="card" id="card" hidden>
+        <div class="ct"><span class="place" id="cPlace"></span><button class="x" id="cClose" type="button" aria-label="Close and zoom out">✕</button></div>
+        <h3 id="cTitle"></h3>
+        <p id="cText"></p>
+        <ul id="cList"></ul>
+        <button class="btn-copper" type="button" id="cCta"></button>
+        <button class="next" type="button" id="cNext"></button>
+      </div>
+      <div class="scene-hint" id="hint">Click a dot</div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <div class="eyebrow">06 · Voice + site map</div>
+      <h2>Talk like a Georgia agent on the phone.</h2>
+    </div>
+    <div class="two">
+      <div class="panel">
+        <h3>Sample page headlines</h3>
+        <div class="heads">
+          <div><b>Georgia performance &amp; payment bonds. 3% flat.</b><span>/bonds/georgia/performance-and-payment-bond</span></div>
+          <div><b>Cartersville utility deposit bonds. Keep your cash.</b><span>/bonds/georgia/cartersville-utility-deposit-bond</span></div>
+          <div><b>Probate bonds for Georgia executors, with plain answers.</b><span>/bonds/georgia/administrator-of-estate-bond</span></div>
+        </div>
+        <h3>Voice rules</h3>
+        <ol class="rules">
+          <li><b>Say the price.</b> If we know it, it goes in the headline.</li>
+          <li><b>Name who requires it.</b> The court, board or city, with the Georgia law behind it.</li>
+          <li><b>Short sentences.</b> A contractor reads this in a truck between jobs.</li>
+          <li><b>No hype.</b> No "#1 in the nation." Proof beats claims.</li>
+        </ol>
+      </div>
+      <div class="panel">
+        <h3>Site map, built for 50 states</h3>
+        <pre class="tree">headwatersurety.com
+├─ <b>/bonds/</b>                  <i>search + state picker</i>
+├─ <b>/bonds/georgia/</b>          <i>GA hub, most-issued first</i>
+│  ├─ performance-and-payment-bond
+│  ├─ bid-bond
+│  ├─ administrator-of-estate-bond
+│  └─ cartersville-utility-deposit-bond
+├─ <b>/bonds/alabama/</b>          <i>added as you get licensed</i>
+├─ <b>/cost/performance-bond/</b>  <i>cost guide + slider</i>
+├─ <b>/learn/</b>                  <i>bond library, guides</i>
+└─ <b>/quote/</b>                  <i>the bond map</i></pre>
+        <p class="lede" style="font-size:15px">Every new state copies the Georgia pattern, so going national later means adding pages without rebuilding the site.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer><span>Headwater Surety · Brand board, concept 1</span><span>headwatersurety.com · November 3, 2026</span></footer>
+
+<script>
+(function () {
+  /* Theme toggle */
+  const root = document.documentElement;
+  const tBtn = document.getElementById('themeBtn');
+  function effective() { return root.dataset.theme || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'); }
+  function paintBtn() { const t = effective(); document.getElementById('themeIcon').textContent = t === 'dark' ? '☾' : '☀'; document.getElementById('themeLabel').textContent = t === 'dark' ? 'Night' : 'Day'; }
+  tBtn.addEventListener('click', () => { root.dataset.theme = effective() === 'dark' ? 'light' : 'dark'; paintBtn(); });
+  paintBtn();
+
+  /* Instant quote */
+  const RATE = 0.03;
+  const usd = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
+  const amt = document.getElementById('amt'), prem = document.getElementById('prem'), eq = document.getElementById('eq');
+  const chips = [...document.querySelectorAll('#amts button')];
+  function calc(v) {
+    v = Math.min(Math.max(v || 0, 0), 50000000);
+    prem.textContent = usd.format(Math.round(v * RATE));
+    eq.textContent = '= ' + Math.round(RATE * 100) + '% × ' + usd.format(v);
+    chips.forEach(c => c.setAttribute('aria-pressed', String(Number(c.dataset.v) === v)));
+    return v;
+  }
+  amt.addEventListener('input', () => calc(Number(amt.value.replace(/[^0-9]/g, ''))));
+  amt.addEventListener('blur', () => { const v = calc(Number(amt.value.replace(/[^0-9]/g, ''))); amt.value = usd.format(v); });
+  chips.forEach(c => c.addEventListener('click', () => { const v = Number(c.dataset.v); amt.value = usd.format(v); calc(v); }));
+
+  /* Bond map scene: simple isometric builder */
+  const svg = document.getElementById('scene');
+  const S = 17, OX = 350, OY = 122;
+  const P = (x, y, z) => [(x - y) * 0.866 * S + OX, (x + y) * 0.5 * S - z * S + OY];
+  const pts = a => a.map(p => P(p[0], p[1], p[2]).map(n => n.toFixed(1)).join(',')).join(' ');
+  const poly = (a, fill, extra) => `<polygon points="${pts(a)}" style="fill:var(${fill})"${extra || ''}/>`;
+  function box(x, y, w, d, h, z0, m) {
+    z0 = z0 || 0; const z1 = z0 + h;
+    return poly([[x, y, z1], [x + w, y, z1], [x + w, y + d, z1], [x, y + d, z1]], `--${m}-t`) +
+      poly([[x, y + d, z0], [x + w, y + d, z0], [x + w, y + d, z1], [x, y + d, z1]], `--${m}-l`) +
+      poly([[x + w, y, z0], [x + w, y + d, z0], [x + w, y + d, z1], [x + w, y, z1]], `--${m}-r`);
+  }
+  const winL = (x, gy, z, w, h) => poly([[x, gy, z], [x + w, gy, z], [x + w, gy, z + h], [x, gy, z + h]], '--glow', ' opacity=".9"');
+  const winR = (gx, y, z, d, h) => poly([[gx, y, z], [gx, y + d, z], [gx, y + d, z + h], [gx, y, z + h]], '--glow', ' opacity=".9"');
+  const line = (a, b, color, w) => { const p = P(...a), q = P(...b); return `<line x1="${p[0].toFixed(1)}" y1="${p[1].toFixed(1)}" x2="${q[0].toFixed(1)}" y2="${q[1].toFixed(1)}" style="stroke:var(${color});stroke-width:${w}"/>`; };
+  function tree(x, y) { const b = P(x, y, 0), t = P(x, y, 1.3); return `<line x1="${b[0]}" y1="${b[1]}" x2="${t[0]}" y2="${t[1]}" style="stroke:var(--brick-r);stroke-width:2"/><circle cx="${t[0].toFixed(1)}" cy="${(t[1] - 4).toFixed(1)}" r="8" style="fill:var(--tree)"/><circle cx="${(t[0] - 2).toFixed(1)}" cy="${(t[1] - 7).toFixed(1)}" r="4" style="fill:var(--tree-2)"/>`; }
+  function car(x, y, m) { return box(x, y, 1.4, 0.8, 0.45, 0.1, m) + box(x + 0.3, y + 0.1, 0.75, 0.6, 0.35, 0.55, 'foam'); }
+
+  // stars
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  let stars = '';
+  for (let i = 0; i < 70; i++) stars += `<circle cx="${(rnd() * 700).toFixed(1)}" cy="${(rnd() * 190).toFixed(1)}" r="${(rnd() * 1.1 + .3).toFixed(2)}" style="fill:var(--s-star)" opacity="${(rnd() * .6 + .2).toFixed(2)}"/>`;
+
+  // base: ground, river, roads, trees
+  let base = box(0, 0, 20, 20, 0.8, -0.8, 'grass');
+  base += poly([[20, 8.6, 0], [20, 12.6, 0], [20, 12.6, -0.8], [20, 8.6, -0.8]], '--water');
+  base += poly([[0, 10.2, 0.01], [20, 8.6, 0.01], [20, 12.6, 0.01], [0, 10.9, 0.01]], '--water');
+  base += line([3, 10.3, 0.02], [9, 9.7, 0.02], '--water-hi', 1.2) + line([12, 10.6, 0.02], [18.5, 10.2, 0.02], '--water-hi', 1.2) + line([6, 10.9, 0.02], [14, 11.6, 0.02], '--water-hi', 1);
+  base += box(0.15, 9.6, 0.5, 0.45, 0.25, 0, 'stone') + box(0.2, 10.95, 0.55, 0.5, 0.3, 0, 'stone');
+  const sp = P(0.4, 10.55, 0.4);
+  base += `<text class="src-label" x="${(sp[0] - 74).toFixed(1)}" y="${(sp[1] - 6).toFixed(1)}">THE SOURCE</text>`;
+  base += poly([[9.6, 0, 0.02], [11.2, 0, 0.02], [11.2, 9, 0.02], [9.6, 9, 0.02]], '--asph-t');
+  base += poly([[9.6, 12.4, 0.02], [11.2, 12.4, 0.02], [11.2, 20, 0.02], [9.6, 20, 0.02]], '--asph-t');
+  base += poly([[0, 12.9, 0.02], [20, 12.9, 0.02], [20, 13.8, 0.02], [0, 13.8, 0.02]], '--asph-t');
+  base += box(9.5, 8.9, 1.8, 3.6, 0.22, 0.25, 'conc');
+  base += tree(0.9, 6.5) + tree(9, 3.2) + tree(8.7, 6.8) + tree(18.8, 7.6) + tree(19, 2) + tree(1, 12.2);
+
+  // zones
+  let contract = box(1.5, 1.5, 7, 6.5, 0.06, 0, 'dirt');
+  contract += box(2.5, 2.5, 4, 4, 0.4, 0, 'conc') + box(2.8, 2.8, 3.4, 3.4, 2.2, 0.4, 'conc') + box(2.7, 2.7, 3.6, 3.6, 0.16, 2.6, 'conc');
+  [[2.8, 2.8], [5.95, 2.8], [2.8, 5.95], [5.95, 5.95]].forEach(c => contract += box(c[0], c[1], 0.25, 0.25, 1.6, 2.76, 'cop'));
+  contract += box(3.2, 2.1, 0.6, 0.6, 0.4, 6.1, 'cop') + line([3.5, 2.4, 9.5], [3.5, 2.4, 6.5], '--foam-r', 1);
+  contract += box(7, 2.2, 0.45, 0.45, 9.5, 0, 'cop') + box(2, 2.25, 7.3, 0.35, 0.35, 9.5, 'cop') + box(8.6, 2.15, 0.7, 0.55, 0.6, 9.1, 'conc');
+  contract += box(6.4, 6.7, 1.5, 0.85, 0.7, 0.06, 'foam') + box(7.9, 6.75, 0.5, 0.75, 0.9, 0.06, 'mint');
+
+  let court = box(12, 2, 5.5, 4.5, 0.5, 0, 'stone') + box(12.6, 2.5, 4.3, 3.5, 2.6, 0.5, 'stone');
+  for (let i = 0; i < 4; i++) court += winR(16.9, 2.8 + i * 0.8, 1.3, 0.4, 0.9);
+  for (let i = 0; i < 6; i++) court += box(12.8 + i * 0.75, 6.05, 0.25, 0.25, 2.3, 0.5, 'stone');
+  court += box(12.5, 2.4, 4.5, 4.0, 0.35, 3.1, 'stone');
+  court += poly([[12.5, 6.4, 3.45], [17, 6.4, 3.45], [14.75, 6.4, 4.5]], '--stone-l');
+  court += box(14.2, 3.7, 1.1, 1.1, 1.0, 3.45, 'stone') + box(14.45, 3.95, 0.6, 0.6, 0.6, 4.45, 'cop');
+  court += line([16.5, 2.7, 3.45], [16.5, 2.7, 6.2], '--foam-r', 1.2) + poly([[16.5, 2.7, 6.2], [16.5, 1.6, 5.95], [16.5, 2.7, 5.7]], '--clay-t');
+
+  let auto = box(1.5, 14.3, 7, 5, 0.06, 0, 'asph');
+  auto += box(1.8, 14.6, 2, 1.8, 1.6, 0.06, 'foam') + winL(2.1, 16.4, 0.5, 1.3, 0.6) + winR(3.8, 14.9, 0.5, 1.1, 0.6);
+  auto += car(4.6, 14.9, 'mint') + car(6.6, 14.9, 'cop') + car(4.6, 16.6, 'clay') + car(6.6, 16.6, 'foam') + car(2.4, 17.6, 'cop') + car(4.6, 18.3, 'mint');
+
+  let lic = '';
+  const shopH = [2.4, 3.0, 2.2];
+  for (let i = 0; i < 3; i++) {
+    const y0 = 14.4 + i * 1.7, h = shopH[i];
+    lic += box(11.5, y0, 1.3, 1.5, h, 0, 'brick');
+    lic += winR(12.8, y0 + 0.25, 1.5, 1.0, 0.55);
+    lic += winR(12.8, y0 + 0.25, 0.15, 1.0, 0.75);
+    lic += poly([[12.8, y0, 1.1], [12.8, y0 + 1.5, 1.1], [13.4, y0 + 1.5, 0.85], [13.4, y0, 0.85]], i % 2 ? '--cop-t' : '--mint-t');
+  }
+
+  let city = box(14.5, 14.5, 4.5, 4.5, 0.12, 0, 'stone') + box(15, 15, 3.5, 3.2, 2.6, 0.12, 'hall');
+  for (let i = 0; i < 3; i++) city += winL(15.3 + i * 1.05, 18.2, 1.1, 0.5, 0.8);
+  for (let i = 0; i < 3; i++) city += winR(18.5, 15.3 + i * 0.95, 1.1, 0.45, 0.8);
+  city += box(16.2, 15.9, 1.1, 1.1, 2.4, 2.72, 'hall');
+  city += poly([[16.2, 17.0, 5.12], [17.3, 17.0, 5.12], [16.75, 16.45, 6.3]], '--cop-l') + poly([[17.3, 15.9, 5.12], [17.3, 17.0, 5.12], [16.75, 16.45, 6.3]], '--cop-r');
+  const clk = P(17.3, 16.45, 4.3);
+  city += `<ellipse cx="${clk[0].toFixed(1)}" cy="${clk[1].toFixed(1)}" rx="4.2" ry="5.2" style="fill:var(--foam-t)"/>`;
+
+  const front = tree(9.0, 19.2) + tree(13.9, 19.4) + tree(19.3, 13.6);
+
+  const Z = {
+    contract: { label: 'Contract bonds', at: [5.2, 4.6, 5.4], place: 'The job site', title: 'Contract bonds', text: 'For Georgia contractors bidding and building public and private jobs.', list: [['Performance & payment bond', '3% flat'], ['Bid bond', 'Fast quote'], ['Maintenance bond', 'Quote'], ['Subdivision bond', 'Quote']], cta: 'Price a performance bond' },
+    court: { label: 'Court & probate', at: [14.75, 4.25, 6.6], place: 'The courthouse', title: 'Court & probate bonds', text: 'Bonds a Georgia probate or superior court sets before you can manage an estate, care for a minor or appeal a judgment.', list: [['Administrator of estate', 'Probate court'], ['Guardian of a minor', 'Probate court'], ['Conservator bond', 'Probate court'], ['Appeal / supersedeas', 'Superior court']], cta: 'Find my court bond' },
+    auto: { label: 'Auto & title', at: [5, 16.8, 2.6], place: 'The car lot', title: 'Auto dealer & title bonds', text: 'Bonds Georgia requires for car dealers, plus title bonds when a vehicle title is lost or was never issued.', list: [['Used motor vehicle dealer', 'Dealer license'], ['Certificate of title bond', 'Dept. of Revenue'], ['Dismantler / salvor', 'Dealer license']], cta: 'See auto bonds' },
+    license: { label: 'License & permit', at: [12, 16.9, 4.2], place: 'Main Street', title: 'License & permit bonds', text: 'Bonds a Georgia board or city requires before a business can open its doors or renew its license.', list: [['Public adjuster', 'From $100'], ['Private detective', 'Quote'], ['Pawnbroker', 'Quote'], ['Liquor license', 'Quote']], cta: 'Find my license bond' },
+    city: { label: 'City & county', at: [16.75, 16.45, 7.4], place: 'City hall', title: 'City & county bonds', text: 'The local bonds most sites never list, organized by Georgia city and county.', list: [['Cartersville utility deposit', 'From $100'], ['Right-of-way permit', 'Quote'], ['Erosion & sediment control', 'Quote'], ['Land disturbance', 'Quote']], cta: 'Find my local bond' }
+  };
+  const order = ['contract', 'court', 'auto', 'license', 'city'];
+
+  let hots = '';
+  order.forEach(k => {
+    const p = P(...Z[k].at);
+    hots += `<g class="hot" data-zone="${k}" tabindex="0" role="button" aria-label="${Z[k].title}"><circle class="pulse" cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="7"/><rect class="pill" rx="11" height="22"/><text x="${(p[0] + 18).toFixed(1)}" y="${(p[1] + 4).toFixed(1)}">${Z[k].label}</text><circle class="dot" cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="7"/></g>`;
+  });
+
+  svg.innerHTML = `<g>${stars}</g><g class="base">${base}</g>` +
+    `<g class="zone" data-zone="contract">${contract}</g><g class="zone" data-zone="court">${court}</g>` +
+    `<g class="zone" data-zone="auto">${auto}</g><g class="zone" data-zone="license">${lic}</g><g class="zone" data-zone="city">${city}</g>` +
+    `<g class="base">${front}</g><g id="hots">${hots}</g>`;
+
+  // size label pills to their text
+  svg.querySelectorAll('.hot').forEach(g => {
+    const t = g.querySelector('text'), r = g.querySelector('.pill');
+    try { const b = t.getBBox(); r.setAttribute('x', (b.x - 22).toFixed(1)); r.setAttribute('y', (b.y + b.height / 2 - 11).toFixed(1)); r.setAttribute('width', (b.width + 32).toFixed(1)); } catch (e) {}
+  });
+
+  const wrap = document.getElementById('sceneWrap'), card = document.getElementById('card'), hint = document.getElementById('hint');
+  const zones = k => svg.querySelectorAll('.zone').forEach(z => z.classList.toggle('on', z.dataset.zone === k));
+  const BASE = [0, 0, 700, 490];
+  let vb = BASE.slice(), anim = null, current = null;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function setVB(v) { svg.setAttribute('viewBox', v.map(n => n.toFixed(1)).join(' ')); vb = v; }
+  function animateTo(target) {
+    cancelAnimationFrame(anim);
+    if (reduce) { setVB(target); return; }
+    const from = vb.slice(), t0 = performance.now(), dur = 650;
+    const step = now => { const t = Math.min((now - t0) / dur, 1), e = 1 - Math.pow(1 - t, 3); setVB(from.map((f, i) => f + (target[i] - f) * e)); if (t < 1) anim = requestAnimationFrame(step); };
+    anim = requestAnimationFrame(step);
+  }
+  function focusZone(k) {
+    current = k; zones(k); wrap.classList.add('zoom'); wrap.classList.remove('peek');
+    const g = svg.querySelector(`.zone[data-zone="${k}"]`); const b = g.getBBox();
+    const ratio = 700 / 490, pad = 36;
+    let w = Math.max(b.width + pad * 2, (b.height + pad * 2) * ratio, 260); let h = w / ratio;
+    const desktop = innerWidth > 760;
+    const cx = b.x + b.width / 2, cy = b.y + b.height / 2;
+    animateTo([cx - w * (desktop ? 0.66 : 0.5), cy - h / 2, w, h]);
+    const z = Z[k];
+    document.getElementById('cPlace').textContent = z.place;
+    document.getElementById('cTitle').textContent = z.title;
+    document.getElementById('cText').textContent = z.text;
+    document.getElementById('cList').innerHTML = z.list.map(r => `<li>${r[0]}<span>${r[1]}</span></li>`).join('');
+    document.getElementById('cCta').textContent = z.cta + ' →';
+    const nk = order[(order.indexOf(k) + 1) % order.length];
+    document.getElementById('cNext').textContent = 'Next: ' + Z[nk].title + ' →';
+    card.hidden = false; hint.hidden = true;
+  }
+  function reset() { current = null; wrap.classList.remove('zoom', 'peek'); zones(null); card.hidden = true; hint.hidden = false; animateTo(BASE); }
+  svg.querySelectorAll('.hot').forEach(g => {
+    const k = g.dataset.zone;
+    g.addEventListener('mouseenter', () => { if (!current) { zones(k); wrap.classList.add('peek'); } });
+    g.addEventListener('mouseleave', () => { if (!current) { zones(null); wrap.classList.remove('peek'); } });
+    g.addEventListener('focus', () => { if (!current) { zones(k); wrap.classList.add('peek'); } });
+    g.addEventListener('blur', () => { if (!current) { zones(null); wrap.classList.remove('peek'); } });
+    g.addEventListener('click', () => focusZone(k));
+    g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); focusZone(k); } });
+  });
+  document.getElementById('cClose').addEventListener('click', reset);
+  document.getElementById('cNext').addEventListener('click', () => focusZone(order[(order.indexOf(current) + 1) % order.length]));
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && current) reset(); });
+})();
+</script>
