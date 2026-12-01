@@ -2,7 +2,8 @@
 """East Agency Auto Blog Post Generator — runs weekly via GitHub Actions."""
 
 import anthropic, os, re, json, base64, time
-from datetime import date
+from datetime import date, datetime
+from zoneinfo import ZoneInfo
 import requests as _requests
 _HAS_REQUESTS = True
 
@@ -355,9 +356,9 @@ def build_post(topic, data, date_iso, date_display, image_path):
         "@type": "BlogPosting",
         "headline": data["title"],
         "description": data["excerpt"],
-        "datePublished": date_iso,
+        "datePublished": datetime.fromisoformat(date_iso).replace(hour=9, tzinfo=ZoneInfo("America/New_York")).isoformat(),
         "image": f"{SITE}{image_path}",
-        "author": {"@type": "Person", "name": "Brannon East"},
+        "author": {"@type": "Person", "name": "Brannon East", "url": f"{SITE}/about.html"},
         "publisher": {"@type": "Organization", "name": "The East Agency", "url": "https://brannoneast.agency"},
         "url": f"https://brannoneast.agency/blog/{data['slug']}.html",
         "quoteUrl": f"https://brannoneast.agency{topic['quote']}"
