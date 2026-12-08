@@ -63,9 +63,11 @@ PHONE = "(678) 562-6905"
 
 # One hand-picked, manually verified outbound link per category -- real authority
 # sources (mostly .gov, plus the Insurance Information Institute), never an
-# auto-selected black box. Categories without a confirmed, live article page fall
-# back to the Georgia OCI consumer page, which is relevant to every category here.
-_GA_OCI = {"url": "https://oci.georgia.gov/", "label": "Georgia Office of Insurance and Safety Fire Commissioner"}
+# auto-selected black box. A category with no entry here simply gets no outbound
+# link -- there is no generic catch-all, because a link bolted on just to have
+# one is worse than no link. Add a topic's "tone": "personal" to skip linking
+# for that post entirely (a personal story/opinion post from Brannon, not a
+# keyword-driven explainer) unless a genuinely relevant related post exists.
 EXTERNAL_LINKS = {
     "Auto Insurance":    {"url": "https://www.iii.org/article/auto-insurance-basics", "label": "Insurance Information Institute"},
     "Life Insurance":    {"url": "https://www.iii.org/article/life-insurance-basics", "label": "Insurance Information Institute"},
@@ -102,18 +104,27 @@ def get_related_internal_links(topic, max_links=2):
 
 
 def build_links_block(topic, related):
-    """Render a 'related reading' + verified outbound authority link section."""
+    """Render a 'related reading' + verified outbound authority link section --
+    but only the parts that actually apply. No related post and no matching
+    external source means this returns an empty string; a post is never padded
+    with a link just to have one.
+    """
+    is_personal = topic.get("tone") == "personal"
     parts = []
+
+    # A genuinely related past post is worth surfacing even on a personal post.
     if related:
         anchors = [f'<a href="/blog/{r["slug"]}.html">{_cap_first(r["keyword"])}</a>' for r in related]
         joined = anchors[0] if len(anchors) == 1 else " and ".join(anchors)
         parts.append(f'<p><strong>Related reading:</strong> {joined}.</p>')
 
-    ext = EXTERNAL_LINKS.get(topic["cat"], _GA_OCI)
-    parts.append(
-        f'<p>For more background from an outside source, see the '
-        f'<a href="{ext["url"]}" target="_blank" rel="noopener">{ext["label"]}</a>.</p>'
-    )
+    # Outbound authority links are for keyword-driven explainers, not personal posts.
+    ext = EXTERNAL_LINKS.get(topic["cat"])
+    if ext and not is_personal:
+        parts.append(
+            f'<p>For more background from an outside source, see the '
+            f'<a href="{ext["url"]}" target="_blank" rel="noopener">{ext["label"]}</a>.</p>'
+        )
     return "\n    ".join(parts)
 
 CTA_EXAMPLES = (
