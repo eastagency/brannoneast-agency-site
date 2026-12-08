@@ -61,6 +61,61 @@ TOPICS = [
 TOPIC_HISTORY_PATH = "scripts/topic_history.json"
 PHONE = "(678) 562-6905"
 
+# One hand-picked, manually verified outbound link per category -- real authority
+# sources (mostly .gov, plus the Insurance Information Institute), never an
+# auto-selected black box. Categories without a confirmed, live article page fall
+# back to the Georgia OCI consumer page, which is relevant to every category here.
+_GA_OCI = {"url": "https://oci.georgia.gov/", "label": "Georgia Office of Insurance and Safety Fire Commissioner"}
+EXTERNAL_LINKS = {
+    "Auto Insurance":    {"url": "https://www.iii.org/article/auto-insurance-basics", "label": "Insurance Information Institute"},
+    "Life Insurance":    {"url": "https://www.iii.org/article/life-insurance-basics", "label": "Insurance Information Institute"},
+    "Business":          {"url": "https://www.iii.org/business", "label": "Insurance Information Institute"},
+    "Motorcycle":        {"url": "https://www.iii.org/article/motorcycle-insurance", "label": "Insurance Information Institute"},
+    "Home Insurance":    {"url": "https://www.iii.org/home", "label": "Insurance Information Institute"},
+    "Renters Insurance": {"url": "https://www.iii.org/article/renters-insurance", "label": "Insurance Information Institute"},
+    "Flood Insurance":   {"url": "https://www.floodsmart.gov/", "label": "FEMA FloodSmart"},
+    "Health Insurance":  {"url": "https://www.healthcare.gov/", "label": "HealthCare.gov"},
+    "Farm & Ag":         {"url": "https://www.rma.usda.gov/", "label": "USDA Risk Management Agency"},
+    "Surety Bonds":      {"url": "https://www.sba.gov/business-guide/launch-your-business/apply-licenses-permits", "label": "U.S. Small Business Administration"},
+}
+
+_TOPIC_CAT_BY_KEYWORD = {t["keyword"]: t["cat"] for t in TOPICS}
+
+
+def _cap_first(s):
+    return s[0:1].upper() + s[1:] if s else s
+
+
+def get_related_internal_links(topic, max_links=2):
+    """Find up to max_links previously published posts in the same category."""
+    history = _load_topic_history()
+    related = []
+    for h in reversed(history):  # most recent first
+        if h["keyword"] == topic["keyword"]:
+            continue
+        cat = _TOPIC_CAT_BY_KEYWORD.get(h["keyword"])
+        if cat == topic["cat"]:
+            related.append(h)
+        if len(related) >= max_links:
+            break
+    return related
+
+
+def build_links_block(topic, related):
+    """Render a 'related reading' + verified outbound authority link section."""
+    parts = []
+    if related:
+        anchors = [f'<a href="/blog/{r["slug"]}.html">{_cap_first(r["keyword"])}</a>' for r in related]
+        joined = anchors[0] if len(anchors) == 1 else " and ".join(anchors)
+        parts.append(f'<p><strong>Related reading:</strong> {joined}.</p>')
+
+    ext = EXTERNAL_LINKS.get(topic["cat"], _GA_OCI)
+    parts.append(
+        f'<p>For more background from an outside source, see the '
+        f'<a href="{ext["url"]}" target="_blank" rel="noopener">{ext["label"]}</a>.</p>'
+    )
+    return "\n    ".join(parts)
+
 CTA_EXAMPLES = (
     "- Low-friction: \"Takes about 2 minutes -- get your free quote: {{LINK}}\"\n"
     "- Personal/real person: \"Skip the hold music, text me directly: {{PHONE}}\"\n"
@@ -324,7 +379,7 @@ def generate_image(image_prompt, out_path, max_attempts=4):
     raise RuntimeError("Nano Banana response had no image data")
 
 
-def build_post(topic, data, date_iso, date_display, image_path):
+def build_post(topic, data, date_iso, date_display, image_path, related_links=None):
     with open("blog/home-insurance-cost-cartersville-ga.html", "r", encoding="utf-8") as f:
         html = f.read()
 
@@ -387,6 +442,7 @@ def build_post(topic, data, date_iso, date_display, image_path):
         f'      <img src="{image_path}" alt="{data["title"]}" style="width:100%;border-radius:12px;margin:24px 0;max-height:400px;object-fit:cover">\n'
         f'    </header>\n'
         f'    {data["html_body"]}\n'
+        f'    {build_links_block(topic, related_links or [])}\n'
         f'    '
     )
     html = html[:i1] + new_body + html[i2:]
@@ -481,7 +537,8 @@ def main():
     image_path = f"/{local_image_path}"
     print(f"Image generated: {local_image_path}")
 
-    post_path = build_post(topic, data, date_iso, date_display, image_path)
+    related_links = get_related_internal_links(topic)
+    post_path = build_post(topic, data, date_iso, date_display, image_path, related_links)
     update_blog_index(topic, data, date_display, image_path)
     update_sitemap(data["slug"], date_iso)
     record_topic_used(topic, data["slug"], date_iso)
