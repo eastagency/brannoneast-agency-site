@@ -14,6 +14,14 @@ on:
         description: 'Site path the CTA should point to (optional). Use "none" for a pure lifestyle/recipe post with no CTA.'
         required: false
         default: '/life-insurance-quote.html'
+      source_name:
+        description: 'Recipe credit only -- fill in ONLY if this recipe is blatantly someone else''s (a named blogger, cookbook, chef, etc), e.g. "The Pioneer Woman". Leave blank for anything you made your own way -- most recipes should leave this blank.'
+        required: false
+        default: ''
+      source_url:
+        description: 'Link to that source (required if source_name is filled in). Leave blank otherwise.'
+        required: false
+        default: ''
 
 jobs:
   post:
@@ -40,6 +48,8 @@ jobs:
           TOPIC: ${{ github.event.inputs.topic }}
           CAT: ${{ github.event.inputs.cat }}
           LINK_PATH: ${{ github.event.inputs.link_path }}
+          SOURCE_NAME: ${{ github.event.inputs.source_name }}
+          SOURCE_URL: ${{ github.event.inputs.source_url }}
         run: python scripts/generate-quickhit-post.py generate
 
       - name: Commit and push image

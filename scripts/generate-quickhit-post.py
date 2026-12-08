@@ -59,8 +59,33 @@ def _save_json(path, data):
         json.dump(data, f, indent=2)
 
 
-def generate_caption_and_prompt(topic, cat, link):
+def generate_caption_and_prompt(topic, cat, link, source_name="", source_url=""):
     client = anthropic.Anthropic(api_key=os.environ["ANTHROPIC_API_KEY"])
+    is_recipe = cat.strip().lower() == "recipe"
+
+    if is_recipe:
+        recipe_rules = (
+            f'This is a recipe post. Write it as Brannon himself, in first person, actually cooking this in his '
+            f'own kitchen and trying it out -- "made this last night," "tried this one this weekend," that kind of '
+            f'real, specific voice. Not a recipe blog\'s generic third-person description.\n'
+        )
+        if source_name and source_url:
+            recipe_rules += (
+                f'This specific recipe is blatantly someone else\'s, not Brannon\'s own version -- it came from '
+                f'"{source_name}". Credit them naturally in the caption (e.g. "this one\'s from {source_name}") and '
+                f'work in the literal token {{{{SOURCE_LINK}}}} once, right after you name them, as the clickable '
+                f'credit (it gets replaced with the real URL afterward) -- do not write out an actual URL yourself.\n'
+            )
+        else:
+            recipe_rules += (
+                f'Do NOT credit or link to any outside recipe source, blog, or site. This is Brannon\'s own take on '
+                f'the dish (even if it\'s a classic/common recipe), so there is nothing to credit -- no link of any '
+                f'kind in this caption.\n'
+            )
+        recipe_rules += (
+            f'Do NOT force an insurance sales pitch or CTA, just let it be genuinely useful/warm content on its own.\n'
+        )
+
     prompt = (
         f'You are writing a social post (used identically on Facebook and Instagram) for The East '
         f'Agency, an independent insurance agency in Cartersville, GA run by Brannon East. This account '
@@ -71,19 +96,17 @@ def generate_caption_and_prompt(topic, cat, link):
         f'1. CAPTION: 80-130 words, conversational, hook in the first line, short punchy lines. '
         f'Mention Cartersville/Bartow County naturally if it fits (skip it for recipe posts, that would feel forced). '
         + (
+            recipe_rules + '\n'
+            if is_recipe else
             f'End with a real, specific call to action -- not a generic "get a quote today" line. '
             f'Write it in whatever style genuinely fits this topic/tone (a few examples of the range, write your own '
             f'in a similar spirit, don\'t just pick one verbatim):\n'
             f'{CTA_EXAMPLES}\n'
             f'Your closing CTA sentence MUST include the literal tokens {{{{LINK}}}} and {{{{PHONE}}}} exactly '
             f'(they get replaced with the real URL and phone number afterward) -- do not write out an actual URL or '
-            f'number yourself. Add 3-5 relevant hashtags on their own line at the end. '
-            f'No em dashes, no corporate filler phrases.\n\n'
-            if link else
-            f'This is a recipe/purely local-community post -- do NOT force an insurance sales pitch or CTA, '
-            f'just let it be genuinely useful/warm content on its own. Add 3-5 relevant hashtags on their own '
-            f'line at the end. No em dashes, no corporate filler phrases.\n\n'
+            f'number yourself.\n\n'
         )
+        + f'Add 3-5 relevant hashtags on their own line at the end. No em dashes, no corporate filler phrases.\n\n'
         + f'2. IMAGE_PROMPT: a detailed prompt for an AI photo generator to create ONE photorealistic, warm, '
         f'on-brand image for this specific post (square, feed format). Describe subject, setting, lighting, and '
         f'style concretely. Do NOT ask for any text, words, signage, or logos to be rendered in the image.\n\n'
@@ -104,6 +127,8 @@ def generate_caption_and_prompt(topic, cat, link):
             caption = parsed["caption"]
             if link:
                 caption = caption.replace("{{LINK}}", f"{SITE}{link}").replace("{{PHONE}}", PHONE)
+            if source_name and source_url:
+                caption = caption.replace("{{SOURCE_LINK}}", source_url)
             return caption, parsed["image_prompt"]
         except (json.JSONDecodeError, KeyError) as e:
             print(f"Caption generation attempt {attempt + 1} failed ({type(e).__name__}): {e}")
@@ -155,11 +180,15 @@ def cmd_generate():
     link = os.environ.get("LINK_PATH", "/life-insurance-quote.html").strip()
     if link.lower() == "none":
         link = ""
+    source_name = os.environ.get("SOURCE_NAME", "").strip()
+    source_url = os.environ.get("SOURCE_URL", "").strip()
     if not topic:
         raise RuntimeError("TOPIC env var is required")
 
     print(f"Quick-hit topic: {topic}")
-    caption, image_prompt = generate_caption_and_prompt(topic, cat, link)
+    if source_name:
+        print(f"Recipe credit: {source_name} ({source_url})")
+    caption, image_prompt = generate_caption_and_prompt(topic, cat, link, source_name, source_url)
     print("--- Caption ---")
     print(caption)
     print("--- Image prompt ---")
