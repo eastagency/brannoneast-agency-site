@@ -2,7 +2,7 @@ name: Fall Recipe Quick-Hit (October)
 
 on:
   schedule:
-    - cron: '0 13 * * *'  # 9am ET daily; checks today's date against the calendar below, no-ops otherwise
+    - cron: '0 13 * 10 *'  # 9am ET, October only; checks today's date against the calendar below, no-ops otherwise
   workflow_dispatch: {}
 
 jobs:
