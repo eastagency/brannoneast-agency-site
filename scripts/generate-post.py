@@ -384,8 +384,14 @@ def generate_image(image_prompt, out_path, max_attempts=4):
     for part in result["candidates"][0]["content"]["parts"]:
         if "inlineData" in part:
             os.makedirs(os.path.dirname(out_path), exist_ok=True)
-            with open(out_path, "wb") as f:
-                f.write(base64.b64decode(part["inlineData"]["data"]))
+            # Save as a compressed JPEG (max 1600px wide). Raw PNGs from the image
+            # model run 1.5-2 MB, which flags "Image file size too large" in site audits.
+            from io import BytesIO
+            from PIL import Image
+            img = Image.open(BytesIO(base64.b64decode(part["inlineData"]["data"]))).convert("RGB")
+            if img.width > 1600:
+                img = img.resize((1600, round(img.height * 1600 / img.width)), Image.LANCZOS)
+            img.save(out_path, "JPEG", quality=80, optimize=True, progressive=True)
             return
     raise RuntimeError("Nano Banana response had no image data")
 
@@ -536,6 +542,10 @@ def main():
     kw_data = get_keyword_data(topic["keyword"])
 
     data = generate_content(topic, kw_data)
+    # Keep the meta description under ~155 characters so audits don't flag it as too long.
+    if len(data["excerpt"]) > 155:
+        cut = data["excerpt"][:152].rsplit(" ", 1)[0].rstrip(",;:-")
+        data["excerpt"] = cut + "..."
     print(f"Title: {data['title']}")
     print(f"Slug:  {data['slug']}")
 
@@ -543,7 +553,7 @@ def main():
     date_iso = today.isoformat()
     date_display = f"{today.strftime('%B')} {today.day}, {today.year}"
 
-    local_image_path = f"{BLOG_IMAGE_DIR}/{date_iso}-{data['slug']}.png"
+    local_image_path = f"{BLOG_IMAGE_DIR}/{date_iso}-{data['slug']}.jpg"
     generate_image(data["image_prompt"], local_image_path)
     image_path = f"/{local_image_path}"
     print(f"Image generated: {local_image_path}")
