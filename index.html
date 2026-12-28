@@ -394,7 +394,8 @@
     var el=document.createElement('div');
     el.className='seasonal-banner';
     el.textContent=banner;
-    s.appendChild(el);
+    var hc=s.querySelector('.hero-content');
+    if(hc){hc.insertBefore(el,hc.firstChild);}else{s.appendChild(el);}
   }
 })();
 </script><script>(function(){var b=document.getElementById('navToggle'),n=document.querySelector('.nav-links');if(!b||!n)return;b.addEventListener('click',function(){b.classList.toggle('is-open');n.classList.toggle('nav-open');document.body.classList.toggle('nav-is-open');});})();</script>

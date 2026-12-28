@@ -493,27 +493,17 @@ div.blog-card-img{position:relative;overflow:hidden;background-size:cover;backgr
 
 /* ── Seasonal hero banner overlay ── */
 .seasonal-banner {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -70px);
   font-family: 'Pacifico', cursive;
-  font-size: clamp(2.4rem, 5.5vw, 4.8rem);
+  font-size: clamp(1.8rem, 4vw, 3.4rem);
   color: #fff;
   text-shadow: 0 3px 24px rgba(0,0,0,.55), 0 0 80px rgba(200,100,40,.35);
-  white-space: nowrap;
-  pointer-events: none;
-  z-index: 3;
+  margin: 0 0 12px;
   animation: seasonal-fade 1.6s ease forwards;
 }
 @keyframes seasonal-fade {
-  from { opacity: 0; transform: translate(-50%, -40px); }
-  to   { opacity: 1; transform: translate(-50%, -70px); }
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
 }
-
-/* seasonal-banner position fix */
-.seasonal-banner{top:14%!important;transform:translateX(-50%)!important;}
-@keyframes seasonal-fade{from{opacity:0;transform:translateX(-50%) translateY(16px);}to{opacity:1;transform:translateX(-50%) translateY(0);}}
 
 /* ── Fun photo strip (About page) ── */
 .fun-strip{padding:54px 0 10px;background:var(--cream)}
