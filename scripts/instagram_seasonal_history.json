@@ -10,5 +10,9 @@
   {
     "name": "christmas",
     "year": 2026
+  },
+  {
+    "name": "new_years",
+    "year": 2027
   }
 ]
