@@ -84,6 +84,12 @@ EXTERNAL_LINKS = {
 _TOPIC_CAT_BY_KEYWORD = {t["keyword"]: t["cat"] for t in TOPICS}
 
 
+def abs_url(path):
+    """Quote links are usually site paths (/auto-insurance-quote.html) but surety
+    topics point at full Headwater URLs. Only prefix the domain onto a path."""
+    return path if path.startswith("http") else f"{SITE}{path}"
+
+
 def _cap_first(s):
     return s[0:1].upper() + s[1:] if s else s
 
@@ -343,7 +349,7 @@ def generate_content(topic, kw_data=None):
             raw = re.sub(r'^```(?:json)?\s*', '', raw)
             raw = re.sub(r'\s*```$', '', raw.strip())
             parsed = json.loads(raw)
-            link = f"https://brannoneast.agency{topic['quote']}"
+            link = abs_url(topic['quote'])
             parsed["html_body"] = parsed["html_body"].replace("{{LINK}}", link).replace("{{PHONE}}", PHONE)
             return parsed
         except (json.JSONDecodeError, KeyError) as e:
@@ -422,6 +428,11 @@ def build_post(topic, data, date_iso, date_display, image_path, related_links=No
     html = re.sub(r'(<meta property="og:title" content=")[^"]*"', lambda m: f'{m.group(1)}{data["title"]}"', html)
     html = re.sub(r'(<meta property="og:description" content=")[^"]*"', lambda m: f'{m.group(1)}{data["excerpt"]}"', html)
     html = re.sub(r'(<meta property="og:image" content=")[^"]*"', lambda m: f'{m.group(1)}{SITE}{image_path}"', html)
+    # The template post's own og:url and twitter:* tags must not leak into new posts.
+    html = re.sub(r'(<meta property="og:url" content=")[^"]*"', lambda m: f'{m.group(1)}https://brannoneast.agency/blog/{data["slug"]}.html"', html)
+    html = re.sub(r'(<meta name="twitter:title" content=")[^"]*"', lambda m: f'{m.group(1)}{data["title"]}"', html)
+    html = re.sub(r'(<meta name="twitter:description" content=")[^"]*"', lambda m: f'{m.group(1)}{data["excerpt"]}"', html)
+    html = re.sub(r'(<meta name="twitter:image" content=")[^"]*"', lambda m: f'{m.group(1)}{SITE}{image_path}"', html)
 
     schema = {
         "@context": "https://schema.org",
@@ -433,7 +444,7 @@ def build_post(topic, data, date_iso, date_display, image_path, related_links=No
         "author": {"@type": "Person", "name": "Brannon East", "url": f"{SITE}/about.html"},
         "publisher": {"@type": "Organization", "name": "The East Agency", "url": "https://brannoneast.agency"},
         "url": f"https://brannoneast.agency/blog/{data['slug']}.html",
-        "quoteUrl": f"https://brannoneast.agency{topic['quote']}"
+        "quoteUrl": abs_url(topic['quote'])
     }
     html = re.sub(
         r'<script type="application/ld\+json">.*?</script>',

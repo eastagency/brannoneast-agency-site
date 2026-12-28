@@ -77,6 +77,16 @@ function sendMessage(){
   });
 }
 
+// Quick Form tab posts straight to Netlify (full page navigation), so count it
+// as a lead on the native submit event; gtag sends with keepalive/beacon.
+document.addEventListener('submit',function(e){
+  var f=e.target;
+  if(f&&f.id==='leadForm'&&typeof gtag==='function'){
+    gtag('event','conversion',{send_to:'AW-987917078/-jvMCOuAgtcdEJbWidcD',transport_type:'beacon'});
+    gtag('event','generate_lead',{form_name:f.getAttribute('name'),transport_type:'beacon'});
+  }
+},true);
+
 function submitLead(fd){
   var form=document.getElementById('leadForm'); if(!form)return;
   _leadName=(fd.first_name||'')+' '+(fd.last_name||'');
@@ -86,6 +96,10 @@ function submitLead(fd){
   Object.keys(fd).forEach(function(k){params.append(k,fd[k]);});
   fetch('/',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:params.toString()})
   .then(function(){
+    if(typeof gtag==='function'){
+      gtag('event','conversion',{send_to:'AW-987917078/-jvMCOuAgtcdEJbWidcD'});
+      gtag('event','generate_lead',{form_name:form.getAttribute('name')});
+    }
     fetch(GHL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(fd)}).catch(function(){});
     var w=win(); if(w)w.style.display='none';
     var row=document.getElementById('chatInputRow'); if(row)row.style.display='none';
