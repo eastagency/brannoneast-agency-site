@@ -30,18 +30,6 @@ CTA_EXAMPLES = (
 )
 
 
-def load_notes(name):
-    """Brannon's own talking points for a topic (scripts/notes/<name>.md), so a
-    detailed idea reaches the writer instead of just its one-line title."""
-    if not name:
-        return ""
-    with open(f"scripts/notes/{name}.md", "r", encoding="utf-8") as f:
-        return (
-            "\n--- BRANNON'S NOTES (build the piece around these; they override the general rules "
-            "where they conflict) ---\n" + f.read().strip() + "\n--- END NOTES ---\n"
-        )
-
-
 def _load_json(path, default):
     try:
         with open(path, "r", encoding="utf-8") as f:
@@ -75,7 +63,6 @@ def load_latest_post():
 
     return {
         "slug": slug,
-        "notes": latest.get("notes"),
         "title": schema["headline"],
         "description": schema["description"],
         "image": schema["image"],
@@ -103,12 +90,11 @@ def generate_caption(post):
         f'into a short Facebook caption:\n\n'
         f'Blog title: "{post["title"]}"\n'
         f'Blog summary: "{post["description"]}"\n'
-        f'Blog link: {post["url"]}\n'
-        f'{load_notes(post["notes"])}\n'
+        f'Blog link: {post["url"]}\n\n'
         f'Rules:\n'
         f'- Open with a hook in the first line (a question, a surprising number, or a bold '
         f'statement) -- not the blog title restated.\n'
-        f'- {"150-200" if post["notes"] else "80-130"} words, short punchy lines, conversational, not corporate.\n'
+        f'- 80-130 words, short punchy lines, conversational, not corporate.\n'
         f'- Mention Cartersville, GA or Bartow County naturally if it fits.\n'
         f'- End with a <p>-free, real, specific call to action -- not a generic "get a quote today" line. '
         f'Write it in whatever style genuinely fits this topic/tone (a few examples of the range, write your own '

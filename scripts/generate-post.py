@@ -10,7 +10,7 @@ _HAS_REQUESTS = True
 BLOG_IMAGE_DIR = "assets/blog"
 SITE = "https://brannoneast.agency"
 
-# 44 topics — weekly rotation, one full cycle = ~10 months, then repeats with fresh content
+# 43 topics — weekly rotation, one full cycle = ~10 months, then repeats with fresh content
 TOPICS = [
     {"keyword": "auto insurance rates Georgia 2026",                                       "cat": "Auto Insurance",    "img": "/assets/categories/auto.jpg",        "quote": "/auto-insurance-quote.html"},
     {"keyword": "life insurance for young families in Georgia",                            "cat": "Life Insurance",    "img": "/assets/categories/life.jpg",         "quote": "/life-insurance-quote.html"},
@@ -48,9 +48,6 @@ TOPICS = [
     {"keyword": "pet insurance Georgia dogs and cats coverage cost",                       "cat": "Pet Insurance",     "img": "/assets/categories/pet.jpg",          "quote": "/pet-insurance-quote.html"},
     {"keyword": "contractor license bond Georgia how it works",                             "cat": "Surety Bonds",      "img": "/assets/categories/bond.jpg",         "quote": "https://headwatersurety.com/bonds/georgia/performance-and-payment-bond/"},
     {"keyword": "Georgia lottery retailer bond convenience store requirements",              "cat": "Surety Bonds",      "img": "/assets/categories/bond.jpg",         "quote": "/georgia-lottery-bond.html"},
-    # "notes" feeds scripts/notes/<name>.md to the blog AND Facebook writers. "slug" pins the
-    # URL so this can't overwrite the older, similar teen-driver post.
-    {"keyword": "car insurance for young drivers Georgia",                                   "cat": "Auto Insurance",    "img": "/assets/categories/auto.jpg",         "quote": "/auto-insurance-quote.html", "notes": "young-drivers", "slug": "car-insurance-young-drivers-georgia-5-ways-to-save"},
     {"keyword": "notary bond Georgia how to get bonded",                                     "cat": "Surety Bonds",      "img": "/assets/categories/bond.jpg",         "quote": "/commercial-bonds.html"},
     {"keyword": "auto dealer bond Georgia motor vehicle dealer license",                      "cat": "Surety Bonds",      "img": "/assets/categories/bond.jpg",         "quote": "/commercial-bonds.html"},
     {"keyword": "court bonds Georgia civil litigation appeal injunction",                     "cat": "Surety Bonds",      "img": "/assets/categories/bond.jpg",         "quote": "https://headwatersurety.com/bonds/georgia/administrator-of-estate-bond/"},
@@ -147,18 +144,6 @@ CTA_EXAMPLES = (
 )
 
 
-def load_notes(name):
-    """Brannon's own talking points for a topic (scripts/notes/<name>.md), so a
-    detailed idea reaches the writer instead of just its one-line title."""
-    if not name:
-        return ""
-    with open(f"scripts/notes/{name}.md", "r", encoding="utf-8") as f:
-        return (
-            "\n--- BRANNON'S NOTES (build the piece around these; they override the general rules "
-            "where they conflict) ---\n" + f.read().strip() + "\n--- END NOTES ---\n"
-        )
-
-
 def _load_topic_history():
     try:
         with open(TOPIC_HISTORY_PATH, "r", encoding="utf-8") as f:
@@ -174,10 +159,7 @@ def _save_topic_history(history):
 
 def record_topic_used(topic, slug, date_iso):
     history = _load_topic_history()
-    entry = {"keyword": topic["keyword"], "slug": slug, "date": date_iso}
-    if topic.get("notes"):
-        entry["notes"] = topic["notes"]  # generate-facebook-post.py reads this
-    history.append(entry)
+    history.append({"keyword": topic["keyword"], "slug": slug, "date": date_iso})
     _save_topic_history(history)
 
 
@@ -320,7 +302,6 @@ def generate_content(topic, kw_data=None):
         f'You are the content writer for The East Agency — an independent insurance agency in Cartersville, GA run by Brannon East.\n'
         f'Write a blog post targeting the search keyword: "{topic["keyword"]}"\n'
         f'{kw_block}'
-        f'{load_notes(topic.get("notes"))}'
         f'\nRules:\n'
         f'- Warm, conversational tone. Not corporate. Brannon speaks like a trusted neighbor.\n'
         f'- Mention Cartersville, GA or Bartow County at least once naturally.\n'
@@ -368,8 +349,6 @@ def generate_content(topic, kw_data=None):
             raw = re.sub(r'^```(?:json)?\s*', '', raw)
             raw = re.sub(r'\s*```$', '', raw.strip())
             parsed = json.loads(raw)
-            if topic.get("slug"):
-                parsed["slug"] = topic["slug"]
             link = abs_url(topic['quote'])
             parsed["html_body"] = parsed["html_body"].replace("{{LINK}}", link).replace("{{PHONE}}", PHONE)
             return parsed
