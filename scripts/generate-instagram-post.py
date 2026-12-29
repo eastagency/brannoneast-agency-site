@@ -42,7 +42,7 @@ CTA_EXAMPLES = (
     "- Direct but warm: \"Ready when you are. Grab a quote: {{LINK}} (or just call, I actually answer)\""
 )
 
-# 32 topics -- heavier on life insurance (8) per Brannon's explicit request,
+# 33 topics -- heavier on life insurance (8) per Brannon's explicit request,
 # the rest split across quick tips/home maintenance, insurance definitions
 # (glossary-style, matching knowledge.html), myth-busting, local
 # Cartersville/Bartow content, healthy recipes/desserts, and surety bonds.
@@ -83,6 +83,8 @@ IG_TOPICS = [
     {"type": "bond", "cat": "Surety Bonds", "link": "/court-bonds.html", "topic": "Court bonds in Georgia: what happens when a judge orders one (and it's not bail)"},
     {"type": "bond", "cat": "Surety Bonds", "link": "/commercial-bonds.html", "topic": "Business service bonds: protecting your customers if an employee steals from them"},
     {"type": "bond", "cat": "Surety Bonds", "link": "/commercial-bonds.html", "topic": "ERISA bonds: the bond most small businesses with a 401(k) don't know they need"},
+    # "notes" feeds scripts/notes/<name>.md to the writer; "words" overrides the caption length.
+    {"type": "tip", "cat": "Quick Tip", "link": "/auto-insurance-quote.html", "topic": "5 ways to save money with a young driver on your auto insurance", "notes": "young-drivers", "words": "150-200"},
     {"type": "bond", "cat": "Surety Bonds", "link": "/court-bonds.html", "topic": "Fiduciary bonds: what an executor, administrator, or guardian in Georgia needs to know"},
     {"type": "bond", "cat": "Surety Bonds", "link": "/surety-bond-quote.html", "topic": "Surety bonds in Cartersville and Bartow County: who actually needs one"},
 ]
@@ -104,6 +106,18 @@ IG_SEASONAL = [
      "cat": "New Year", "link": "/quotes.html",
      "topic": "A New Year, New Policy Review post -- a fresh-start reminder to check that your coverage still fits your life"},
 ]
+
+
+def load_notes(name):
+    """Brannon's own talking points for a topic (scripts/notes/<name>.md), so a
+    detailed idea reaches the writer instead of just its one-line title."""
+    if not name:
+        return ""
+    with open(f"scripts/notes/{name}.md", "r", encoding="utf-8") as f:
+        return (
+            "\n--- BRANNON'S NOTES (build the piece around these; they override the general rules "
+            "where they conflict) ---\n" + f.read().strip() + "\n--- END NOTES ---\n"
+        )
 
 
 def _load_json(path, default):
@@ -199,9 +213,10 @@ def generate_caption_and_prompt(entry):
         f'in Cartersville, GA run by Brannon East. This account mixes insurance education with warm, '
         f'local, lifestyle content -- not just sales posts.\n\n'
         f'Post category: {entry["cat"]}\n'
-        f'Topic: {entry["topic"]}\n\n'
+        f'Topic: {entry["topic"]}\n'
+        f'{load_notes(entry.get("notes"))}\n'
         f'Write two things:\n\n'
-        f'1. CAPTION: 80-130 words, conversational, hook in the first line, short punchy lines. '
+        f'1. CAPTION: {entry.get("words", "80-130")} words, conversational, hook in the first line, short punchy lines. '
         f'Mention Cartersville/Bartow County naturally if it fits the topic (skip it for recipe posts, '
         f'that would feel forced). '
         + (
